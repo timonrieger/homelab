@@ -1,0 +1,27 @@
+services:
+  fishnet:
+    image: niklasf/fishnet:2.15.1@sha256:cfc5b999aa5e61ada4684023e44607723a4926c8391c1d341ae544dee6e1c141
+    container_name: fishnet
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,exec
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    # Fishnet's own nice 19 only ranks it inside its container; between containers the cgroup weight decides.
+    # 2 is the lowest weight, so fishnet only gets CPU time no other container wants.
+    cpu_shares: 2
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 512M
+    # Gives fishnet time to finish the batch it is analysing instead of abandoning it.
+    stop_grace_period: 1m
+    env_file:
+      - .env
+    environment:
+      CORES: 3

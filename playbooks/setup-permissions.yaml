@@ -53,6 +53,7 @@
       - { path: /srv/docker/caddy/conf, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/immichframe, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/immich-public-proxy, owner: timon, group: timon, mode: "0750" }
+      - { path: /srv/docker/fishnet, owner: timon, group: timon, mode: "0750" }
       # Data layer (owned by the app users)
       - { path: /srv/docker/immich/thumbs, owner: immich, group: immich, mode: "0750", recurse: true }
       - { path: /srv/docker/immich/encoded-video, owner: immich, group: immich, mode: "0750", recurse: true }
