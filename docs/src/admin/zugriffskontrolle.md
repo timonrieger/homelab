@@ -60,6 +60,7 @@ Bewusst kurz gehalten — alles andere folgt den Regeln ohne Sonderfälle:
 |gitea|Image-Init benötigt root|der interne git-Benutzer wird über `USER_UID=2002` auf den gitea-Benutzer gemappt|
 |gluetun|läuft als root|benötigt `NET_ADMIN` für das VPN|
 |immich-public-proxy, immich-public-proxy-upload|laufen als Image-Standard|zustandslos: einziger Mount ist die read-only `config.json` aus der Konfigurations-Ebene|
+|fishnet|läuft als UID 10001 des Images, kein Host-Benutzer|zustandslos: keine Host-Mounts, hält nur den Lichess-Key|
 
 ## Berechtigungen
 
