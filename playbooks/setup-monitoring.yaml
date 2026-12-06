@@ -8,6 +8,7 @@
     disk_health_cron_hour: 6
     disk_health_cron_minute: 0
     watchdog_script_dest: "/root/watchdog.sh"
+    server_stats_script_dest: "/root/server-stats.sh"
 
   tasks:
     - name: Ensure smartmontools is present
@@ -54,3 +55,18 @@
         user: root
         minute: "*/5"
         job: "{{ watchdog_script_dest }} > /dev/null 2>&1"
+
+    - name: Copy server stats script
+      ansible.builtin.copy:
+        src: files/server-stats.sh
+        dest: "{{ server_stats_script_dest }}"
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Set cronjob for server stats
+      ansible.builtin.cron:
+        name: "server stats"
+        user: root
+        minute: "*/5"
+        job: "{{ server_stats_script_dest }} > /dev/null 2>&1"

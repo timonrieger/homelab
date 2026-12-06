@@ -148,8 +148,7 @@ mise run setup-backups
 mise run setup-monitoring
 ```
 
-Richtet die tägliche Plattenprüfung (SMART und freier Platz) und den externen Watchdog bei healthchecks.io ein, der auch
-meldet, wenn der Server selbst ausfällt.
+Richtet die tägliche Plattenprüfung, Messwerte und einen externen Watchdog ein.
 
 ### 12. Berechtigungen einrichten
 

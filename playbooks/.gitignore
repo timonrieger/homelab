@@ -7,3 +7,4 @@ files/cloudflare.credentials.json
 files/db-dumps.sh
 files/disk-health.sh
 files/watchdog.sh
+files/server-stats.sh

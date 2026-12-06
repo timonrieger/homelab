@@ -5,7 +5,6 @@ echo "["(date "+%Y-%m-%d %H:%M:%S")"] Running disk health check…"
 set CHECKS "/:30" "/mnt/hdd:100" "/mnt/hdd2:15"
 
 set PROBLEMS
-set SUMMARY
 
 for CHECK in $CHECKS
     set MOUNT (string split : $CHECK)[1]
@@ -17,7 +16,6 @@ for CHECK in $CHECKS
     end
 
     set FREE_GB (math -s0 (stat -f -c "%a * %S" $MOUNT) / 1000000000)
-    set -a SUMMARY "$MOUNT $FREE_GB GB"
     if test $FREE_GB -lt $MIN_FREE_GB
         set -a PROBLEMS "$MOUNT only $FREE_GB GB free"
     end
@@ -44,7 +42,7 @@ end
 
 if test (count $PROBLEMS) -eq 0
     set STATUS "up"
-    set MSG "Disks healthy, free: "(string join ", " $SUMMARY)
+    set MSG "Disks healthy"
 else
     set STATUS "down"
     set MSG (string join ", " $PROBLEMS)

@@ -1,0 +1,95 @@
+#!/usr/bin/env fish
+
+# Uptime Kuma charts a push monitor's `ping`, so each metric is its own monitor.
+# No output skips the push and the monitor goes down; a word like `standby` pushes without a ping: a chart gap, no alert.
+
+set TOKENS \
+    cpu_temp=REPLACE-ME \
+    cpu_power=REPLACE-ME \
+    hdd_temp=REPLACE-ME \
+    hdd2_temp=REPLACE-ME \
+    ssd_temp=REPLACE-ME \
+    load=REPLACE-ME \
+    ssd_free=REPLACE-ME \
+    hdd_free=REPLACE-ME \
+    hdd2_free=REPLACE-ME
+
+function metric_cpu_temp
+    for ZONE in /sys/class/thermal/thermal_zone*
+        if test (cat $ZONE/type) = x86_pkg_temp
+            math -s0 (cat $ZONE/temp) / 1000
+            return
+        end
+    end
+end
+
+# RAPL covers the CPU package only, not disks, board or power supply.
+function metric_cpu_power
+    set RAPL /sys/class/powercap/intel-rapl:0/energy_uj
+    set STATE /run/server-stats-rapl
+    test -r $RAPL; or return
+    set NOW (cat $RAPL) (date +%s)
+    test -f $STATE; and read -a LAST <$STATE
+    echo $NOW > $STATE
+    # Skips the first run and counter wraparound.
+    if set -q LAST[2]; and test $NOW[1] -ge $LAST[1]; and test $NOW[2] -gt $LAST[2]
+        math -s1 "($NOW[1] - $LAST[1]) / 1000000 / ($NOW[2] - $LAST[2])"
+    end
+end
+
+# `-n standby` keeps disks asleep that the USB enclosures spun down on their own.
+# Some USB bridges report attribute 190 instead of 194; NVMe drives print a `Temperature:` line instead.
+function disk_temp -a MOUNT
+    mountpoint -q $MOUNT; or return
+    set DISK /dev/(lsblk -no PKNAME (findmnt -no SOURCE $MOUNT))
+    # Exit status 3 means smartctl skipped the disk because it is asleep.
+    /usr/sbin/smartctl -n standby,3 -A $DISK | awk '
+        $1 == 194 { t194 = $10 }
+        $1 == 190 { t190 = $10 }
+        /^Temperature:/ { tnvme = $2 }
+        END { t = t194 != "" ? t194 : (t190 != "" ? t190 : tnvme); if (t != "") print t + 0 }'
+    test $pipestatus[1] -eq 3; and echo standby
+end
+
+function metric_hdd_temp
+    disk_temp /mnt/hdd
+end
+
+function metric_hdd2_temp
+    disk_temp /mnt/hdd2
+end
+
+function metric_ssd_temp
+    disk_temp /
+end
+
+function metric_load
+    string split -f2 " " </proc/loadavg
+end
+
+function disk_free -a MOUNT
+    mountpoint -q $MOUNT; or return
+    math -s0 (stat -f -c "%a * %S" $MOUNT) / 1000000000
+end
+
+function metric_ssd_free
+    disk_free /
+end
+
+function metric_hdd_free
+    disk_free /mnt/hdd
+end
+
+function metric_hdd2_free
+    disk_free /mnt/hdd2
+end
+
+for PAIR in $TOKENS
+    string split = -- $PAIR | read -L NAME TOKEN
+    set VALUE (metric_$NAME)
+    if test -n "$VALUE"
+        set MSG (string escape --style url -- $VALUE)
+        set PING (string match -r '^[0-9.]+$' -- $VALUE)
+        curl -fsS -m 10 --retry 3 -o /dev/null "http://localhost:3001/api/push/$TOKEN?status=up&msg=$MSG&ping=$PING"
+    end
+end
