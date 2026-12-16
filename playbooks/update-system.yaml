@@ -10,6 +10,8 @@
         upgrade: dist
         autoremove: true
         autoclean: true
+      async: 3600
+      poll: 10
       register: upgrade_result
 
     - name: Show upgraded packages
