@@ -4,6 +4,8 @@ services:
     container_name: caddy
     build: .
     restart: unless-stopped
+    extra_hosts:
+      - "beelink:host-gateway"
     ports:
       - "80:80"
       - "443:443"
