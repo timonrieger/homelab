@@ -48,6 +48,7 @@
       - { path: /srv/docker/gitea-mirror, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/mealie, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/qbittorrent, owner: timon, group: timon, mode: "0750" }
+      - { path: /srv/docker/arr, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/uptime-kuma, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/caddy, owner: timon, group: timon, mode: "0750" }
       - { path: /srv/docker/caddy/conf, owner: timon, group: timon, mode: "0750" }
@@ -94,6 +95,11 @@
     shared_default_acls:
       - { etype: user, entity: timon, perms: rwx }
       - { etype: group, entity: family, perms: rX }
+
+    # Radarr/Sonarr/Bazarr run as qbittorrent, so they can hardlink its downloads and manage the library
+    arr_library_dirs:
+      - /srv/media/movies
+      - /srv/media/shows
 
     # External libraries where Immich writes .xmp metadata sidecars
     # next to the originals (metadata edits are sidecar-only)
@@ -211,6 +217,17 @@
         recursive: true
         state: present
       loop: "{{ immich_external_dirs | product([false, true]) | list }}"
+
+    - name: Allow the arr apps (as qbittorrent) to manage the movie and show library
+      ansible.posix.acl:
+        path: "{{ item.0 }}"
+        etype: user
+        entity: qbittorrent
+        permissions: rwX
+        default: "{{ item.1 }}"
+        recursive: true
+        state: present
+      loop: "{{ arr_library_dirs | product([false, true]) | list }}"
 
     - name: Ensure timon owns and the family group can read all existing shared media
       ansible.builtin.file:

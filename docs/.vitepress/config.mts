@@ -36,6 +36,7 @@ export default defineConfig({
           { text: 'Tailscale Setup', link: '/admin/tailscale' },
           { text: 'Immich Setup', link: '/admin/immich-setup' },
           { text: 'Jellyfin Setup', link: '/admin/jellyfin-setup' },
+          { text: 'arr Setup', link: '/admin/arr-setup' },
           { text: 'Samba Setup', link: '/admin/samba-setup' },
           { text: 'Fehlerbehebung', link: '/admin/fehlerbehebung' },
         ]

@@ -1,0 +1,67 @@
+# Only init sees .env; the apps get just their ids and API key
+x-env: &env
+  PUID: ${PUID}
+  PGID: ${PGID}
+  TZ: ${TZ}
+
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:7.1.2.11103-ls333@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a
+    container_name: radarr
+    environment:
+      <<: *env
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
+    ports:
+      - 7878:7878
+    volumes:
+      - ./radarr:/config
+      # one mount for downloads and library, else hardlinks fail
+      - /srv/media:/data
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls11@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293
+    container_name: sonarr
+    environment:
+      <<: *env
+      SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
+    ports:
+      - 8989:8989
+    volumes:
+      - ./sonarr:/config
+      - /srv/media:/data
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
+    container_name: prowlarr
+    environment:
+      <<: *env
+      PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
+    ports:
+      - 9696:9696
+    volumes:
+      - ./prowlarr:/config
+    restart: unless-stopped
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:v1.6.3-ls379@sha256:492fc7168d647b0e01d4b1ebe4189f5d860aa67f58672cb91ea92bfd450831d9
+    container_name: bazarr
+    environment: *env
+    ports:
+      - 6767:6767
+    volumes:
+      - ./bazarr:/config
+      - /srv/media:/data
+    restart: unless-stopped
+
+  # Sets the desired state of all of the above through their APIs, then exits
+  init:
+    image: ghcr.io/astral-sh/uv:0.14.0-python3.13-alpine@sha256:e7bf1edaf7135c675040863f5c6a42bf7322992c0169623455eef570d6a40a10
+    env_file: .env
+    command: uv run --script /init/init.py
+    volumes:
+      - ./init:/init:ro
+      # Bazarr's API key only lives in its config.yaml
+      - ./bazarr:/bazarr:ro
+    depends_on: [radarr, sonarr, prowlarr, bazarr]

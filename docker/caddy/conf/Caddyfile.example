@@ -64,3 +64,26 @@ qbittorrent.fam.timonrieger.de {
   reverse_proxy beelink:8701
   import cloudflare
 }
+
+########################
+# arr (Radarr, Sonarr, Prowlarr, Bazarr)
+########################
+radarr.fam.timonrieger.de {
+  reverse_proxy beelink:7878
+  import cloudflare
+}
+
+sonarr.fam.timonrieger.de {
+  reverse_proxy beelink:8989
+  import cloudflare
+}
+
+prowlarr.fam.timonrieger.de {
+  reverse_proxy beelink:9696
+  import cloudflare
+}
+
+bazarr.fam.timonrieger.de {
+  reverse_proxy beelink:6767
+  import cloudflare
+}
