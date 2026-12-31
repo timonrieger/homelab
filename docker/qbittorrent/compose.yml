@@ -16,6 +16,10 @@ services:
       - VPN_TYPE=openvpn
       - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_PORT_FORWARDING=on
+      # Proton forwards ports only on P2P servers
+      - PORT_FORWARD_ONLY=on
+      # qBittorrent listens on the forwarded port; needs "bypass authentication for localhost" in qBittorrent
+      - VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c 'wget -O- --retry-connrefused --post-data "json={\"listen_port\":{{PORT}}}" http://127.0.0.1:8701/api/v2/app/setPreferences 2>&1'
     restart: unless-stopped
 
   qbittorrent:
