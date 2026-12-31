@@ -190,7 +190,10 @@ def setup(app: App) -> None:
              downloadPropersAndRepacks="doNotPrefer")  # the format score decides, not the release revision
 
     # new imports get the default "Title (Year)" names, which Jellyfin parses; existing files keep theirs
-    a.config("/config/naming", **{"renameMovies" if app.name == "radarr" else "renameEpisodes": True})
+    if app.name == "radarr":
+        a.config("/config/naming", renameMovies=True)
+    else:
+        a.config("/config/naming", renameEpisodes=True, seriesFolderFormat="{Series TitleYear}")
 
     qbit = a.schema("/downloadclient", "QBittorrent")
     category = "movieCategory" if app.name == "radarr" else "tvCategory"
