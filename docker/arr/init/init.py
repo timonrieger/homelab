@@ -5,7 +5,7 @@
 """Puts Radarr, Sonarr, Prowlarr, Bazarr and qBittorrent into the desired state through their APIs.
 
 Idempotent, runs on every deploy. Existing library folders are adopted without search or rename.
-ARR_AUTO=false keeps RSS and automatic search off, so nothing is grabbed on its own.
+ARR_AUTO=false keeps RSS off, so nothing is grabbed on its own; searches you start still grab.
 """
 
 import json
@@ -226,7 +226,7 @@ def setup(app: App) -> None:
             "name": name, "upgradeAllowed": True, "cutoff": groups[-1].get("id") or groups[-1]["quality"]["id"],
             # upgrades stop at e.g. x265 10bit AAC or AV1 AAC
             "items": rest + groups, "minFormatScore": -50, "cutoffFormatScore": 150,
-            "minUpgradeFormatScore": 1,
+            "minUpgradeFormatScore": 50,  # a codec step or HDR, not Dolby or 10bit alone
             "formatItems": [{"format": ids[n], "name": n, "score": s} for n, (s, _) in formats.items()]}
         profile_ids[name] = a.upsert("/qualityprofile", profile)["id"]
 

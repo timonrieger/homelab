@@ -8,9 +8,6 @@ qBittorrent und legen Hardlinks in `/srv/media/{movies,shows}` an.
 Titel in Radarr oder Sonarr hinzufügen, Profil wählen und suchen, automatisch oder interaktiv. Der Rest läuft von selbst:
 Import, Umbenennen und Untertitel.
 
-Mit `ARR_AUTO=false` wird nur geladen, was man selbst anstößt. Mit `ARR_AUTO=true` holen Radarr und Sonarr fehlende
-Titel und Upgrades für alles, was überwacht ist. Das kann viele Downloads auf einmal auslösen.
-
 ## Konfiguration
 
 `init` setzt die Einstellungen bei jedem Deploy über die APIs und übernimmt neue Ordner aus der
