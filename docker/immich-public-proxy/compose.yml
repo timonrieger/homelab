@@ -1,6 +1,6 @@
 services:
   immich-public-proxy:
-    image: alangrainger/immich-public-proxy:4.1.2@sha256:d6480d1e6beb3da661cb895e1b368340df48904ecbfe53ece2d5da343e78b857
+    image: alangrainger/immich-public-proxy:4.3.1@sha256:65b6fdf780179b69cd0147dd195974bf6715914ac8518fe5b848293be31026da
     container_name: immich-public-proxy
     restart: unless-stopped
     read_only: true
@@ -21,7 +21,7 @@ services:
       - ./config.json:/app/config.json:ro
 
   immich-public-proxy-upload:
-    image: alangrainger/immich-public-proxy-upload:4.0.0@sha256:b006a484c2e0aa408f9001acf279baa5353d778ecef11c0e3b4e7a30117b9620
+    image: alangrainger/immich-public-proxy-upload:4.3.1@sha256:b8bbfe1620f6d65064e10fe83bf974af9cc58de2e14a55b28c665791b7092446
     container_name: immich-public-proxy-upload
     restart: unless-stopped
     read_only: true
