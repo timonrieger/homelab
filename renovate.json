@@ -15,10 +15,10 @@
       "groupName": "immich-public-proxy"
     },
     {
-      "description": "linuxserver tags (v1.2.3-lsN, 1.2.3.4-lsN) carry a build suffix that docker versioning would treat as fixed",
+      "description": "linuxserver tags (v1.2.3-lsN, 1.2.3.4-lsN) carry a build suffix that docker versioning would treat as fixed; -lsN is ignored because it counts rebuilds and can reset",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["lscr.io/linuxserver/radarr", "lscr.io/linuxserver/sonarr", "lscr.io/linuxserver/prowlarr", "lscr.io/linuxserver/bazarr"],
-      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.\\d+)?-ls(?<build>\\d+)$"
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.(?<build>\\d+))?-ls\\d+$"
     }
   ],
   "pep723": {
