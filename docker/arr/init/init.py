@@ -38,6 +38,7 @@ class Env(BaseModel):
     INDEXER: str
     OPENSUBTITLES_USER: str = ""
     OPENSUBTITLES_PASSWORD: str = ""
+    SUBDL_API_KEY: str = ""
 
 
 class Model(BaseModel):
@@ -299,11 +300,14 @@ def bazarr() -> None:
     if not key:
         raise RuntimeError("no Bazarr API key yet")
     a = Api("http://bazarr:6767/api", key[1])
-    profile = [{"profileId": 1, "name": "EN DE", "cutoff": None, "mustContain": [], "mustNotContain": [],
+    # every language, each only when the file has audio in it: a sub for whatever we watch, never subs over a dub
+    languages = [x["code2"] for x in a("GET", "/system/languages") if x["code2"]]
+    profile = [{"profileId": 1, "name": "Audio", "cutoff": None, "mustContain": [], "mustNotContain": [],
                 "originalFormat": False, "tag": None,
-                "items": [{"id": i, "language": lang, "forced": "False", "hi": "False", "audio_exclude": "False"}
-                          for i, lang in enumerate(("en", "de"), 1)]}]
-    providers = ["tvsubtitles"] + (["opensubtitlescom"] if E.OPENSUBTITLES_USER else [])
+                "items": [{"id": i, "language": lang, "forced": "False", "hi": "False", "audio_exclude": "False",
+                           "audio_only_include": "True"} for i, lang in enumerate(languages, 1)]}]
+    providers = ["tvsubtitles", "yifysubtitles"] + (["opensubtitlescom"] if E.OPENSUBTITLES_USER else []) \
+        + (["subdl"] if E.SUBDL_API_KEY else [])
     # list settings are repeated form fields; a JSON string would end up as one bogus list item
     a("POST", "/system/settings", data={
         "settings-general-use_radarr": "true", "settings-general-use_sonarr": "true",
@@ -315,6 +319,7 @@ def bazarr() -> None:
         "settings-general-enabled_providers": providers,
         "settings-opensubtitlescom-username": E.OPENSUBTITLES_USER,
         "settings-opensubtitlescom-password": E.OPENSUBTITLES_PASSWORD,
+        "settings-subdl-api_key": E.SUBDL_API_KEY,
         "settings-auth-type": "form", "settings-auth-username": E.ARR_USER, "settings-auth-password": E.ARR_PASSWORD,
     })
 
