@@ -28,6 +28,7 @@ Diese Sektion dokumentiert die technische Infrastruktur, Einrichtung und Adminis
   - [Mealie](https://docs.mealie.io/) (Rezepte)
   - [Uptime Kuma](https://uptime.kuma.pet/) (Statusseite)
   - [qBittorrent](https://www.qbittorrent.org/) hinter [Gluetun](https://github.com/qdm12/gluetun)
+  - [fishnet](https://github.com/lichess-org/fishnet) (Lichess-Partieanalyse mit freier CPU-Zeit)
 
 ## Netzwerkzugänge
 
