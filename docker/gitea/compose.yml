@@ -1,6 +1,6 @@
 services:
   server:
-    image: gitea/gitea:28.5.0@sha256:8eb9c08f8a29370b597563737e58525fcd593486381068c653f003ab14990375
+    image: gitea/gitea:29.0.0@sha256:4e028af34bf46bed2f31246a4f15c9173c47e09deb928c31c654e8586f2f1290
     container_name: gitea
     restart: unless-stopped
     environment:
